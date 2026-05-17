@@ -3,6 +3,7 @@
 //  DanbiGame
 //
 
+import Combine
 import Foundation
 import SwiftUI
 
@@ -58,10 +59,12 @@ final class RainCatchGame: ObservableObject {
         stopTimers()
 
         let frame = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick(dt: 1.0 / 60.0) }
+            guard let self else { return }
+            Task { @MainActor [self] in self.tick(dt: 1.0 / 60.0) }
         }
         let second = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tickSecond() }
+            guard let self else { return }
+            Task { @MainActor [self] in self.tickSecond() }
         }
         RunLoop.main.add(frame, forMode: .common)
         RunLoop.main.add(second, forMode: .common)
